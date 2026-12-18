@@ -1,0 +1,3 @@
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+env.allowLocalModels=false;
+self.onmessage=async ({data:{pcm}})=>{try{const asr=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny.en',{device:'wasm',dtype:'q8',progress_callback:p=>{if(p.status==='progress')self.postMessage({type:'progress',message:'Downloading '+p.file,percent:Math.round(p.progress||0)})}});self.postMessage({type:'progress',message:'Transcribing audio…',percent:0});const out=await asr(pcm,{chunk_length_s:25,stride_length_s:4,return_timestamps:false});self.postMessage({type:'done',text:out.text.trim()})}catch(e){self.postMessage({type:'error',message:e.message||String(e)})}};
